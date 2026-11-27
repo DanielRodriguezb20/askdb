@@ -68,6 +68,39 @@ El script es idempotente: vacía y vuelve a cargar las tablas de `retail`. El ro
 
 En `docs/queries.sql` hay 15 consultas de referencia (JOIN, agregaciones, subconsultas y funciones de ventana) para explorar los datos.
 
+## API
+
+La API vive en `apps/api` (Fastify + TypeScript):
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/health` | Estado del servicio y de la base de datos |
+| `POST` | `/api/query/raw` | Valida y ejecuta SQL directamente (solo fuera de producción) |
+
+```bash
+pnpm --filter @askdb/api dev
+```
+
+Ejemplo:
+
+```bash
+curl -X POST http://localhost:3000/api/query/raw \
+  -H "Content-Type: application/json" \
+  -d '{"sql":"SELECT region, COUNT(*) AS clientes FROM retail.customers GROUP BY region"}'
+```
+
+`POST /api/query/raw` existe únicamente para probar el validador y el ejecutor sin IA. El endpoint real (`POST /api/query`) llega en la Fase 3.
+
+### Defensa en capas (Fase 2)
+
+1. **Validador AST** (`pgsql-ast-parser`): una sola sentencia, solo `SELECT`/CTE/UNION, tablas de `retail`, sin funciones peligrosas, sin `FOR UPDATE`, sin catálogos del sistema.
+2. **Ejecutor**: conexión con `askdb_readonly`, `BEGIN TRANSACTION READ ONLY`, `statement_timeout`, `LIMIT 1001`, `ROLLBACK` siempre.
+3. **Base de datos**: aunque se saltara el validador, el rol no puede escribir.
+
+```bash
+pnpm --filter @askdb/api test
+```
+
 ## Estructura del repositorio
 
 ```text
@@ -83,7 +116,7 @@ askdb/
 
 ## Estado del proyecto
 
-En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 en curso: dataset sintético y consultas de referencia.
+En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base.
 
 ## Licencia
 

@@ -8,6 +8,21 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: askdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +44,15 @@ jobs:
 
       - name: Tipos
         run: pnpm typecheck
+
+      - name: Preparar base de datos
+        run: |
+          psql "postgres://postgres:postgres@localhost:5432/askdb" -v ON_ERROR_STOP=1 -f db/init/01_schema.sql
+          psql "postgres://postgres:postgres@localhost:5432/askdb" -v ON_ERROR_STOP=1 -f db/init/02_roles.sql
+          psql "postgres://postgres:postgres@localhost:5432/askdb" -v ON_ERROR_STOP=1 -f db/init/03_comments.sql
+          pnpm db:seed
+        env:
+          SEED_DATABASE_URL: postgres://postgres:postgres@localhost:5432/askdb
 
       - name: Pruebas
         run: pnpm test
