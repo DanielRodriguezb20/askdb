@@ -49,6 +49,25 @@ pnpm dev
 
 La base de datos queda disponible en `localhost:5432` con el esquema de demostración `retail` y el esquema de la aplicación `app`.
 
+## Datos de demostración
+
+El dataset "Tienda Andina" se genera con `@faker-js/faker` y una semilla fija, así que el resultado es reproducible:
+
+```bash
+pnpm db:seed
+```
+
+Volumen generado:
+
+- 8 categorías y 120 productos
+- 2 000 clientes y 12 tiendas
+- 15 000 pedidos y ~37 000 líneas de pedido
+- 24 meses de historia (noviembre 2024 – octubre 2026)
+
+El script es idempotente: vacía y vuelve a cargar las tablas de `retail`. El rol `askdb_readonly` solo puede leerlas.
+
+En `docs/queries.sql` hay 15 consultas de referencia (JOIN, agregaciones, subconsultas y funciones de ventana) para explorar los datos.
+
 ## Estructura del repositorio
 
 ```text
@@ -64,7 +83,7 @@ askdb/
 
 ## Estado del proyecto
 
-En desarrollo. Fase 0 completada: repositorio, entorno y base de datos.
+En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 en curso: dataset sintético y consultas de referencia.
 
 ## Licencia
 

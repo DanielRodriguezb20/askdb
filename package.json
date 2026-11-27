@@ -14,13 +14,19 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:seed": "tsx db/seed/seed.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@faker-js/faker": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
     "eslint": "^9.0.0",
+    "pg": "^8.13.0",
     "prettier": "^3.0.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.4.0",
     "typescript-eslint": "^8.0.0"
   }
