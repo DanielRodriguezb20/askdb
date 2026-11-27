@@ -136,7 +136,33 @@ Sin `GEMINI_API_KEY`, en desarrollo se usa un proveedor simulado (`MockLlmProvid
 pnpm --filter @askdb/api test
 ```
 
-## Estructura del repositorio
+## Frontend (Fase 4)
+
+La interfaz vive en `apps/web` (React + Vite + Tailwind):
+
+```bash
+pnpm --filter @askdb/web dev
+```
+
+Rutas:
+
+- `/` → por ahora redirige a `/app` (la landing llega en la Fase 6).
+- `/app` → herramienta: pregunta, SQL, tabla de resultados, esquema, historial y favoritos.
+
+Variables de entorno (opcionales):
+
+```bash
+VITE_API_URL=http://localhost:3000   # si no se define, usa el proxy de Vite en dev
+```
+
+En desarrollo, Vite hace proxy de `/api` a `http://localhost:3000`, por lo que basta con arrancar la API y el frontend en dos terminales:
+
+```bash
+pnpm --filter @askdb/api dev
+pnpm --filter @askdb/web dev
+```
+
+La interfaz se basa en `docs/design.md` (papel contable, cuadrícula sutil, un solo resaltador amarillo). Los contratos compartidos con la API están en `packages/shared`.
 
 ```text
 askdb/
@@ -151,7 +177,7 @@ askdb/
 
 ## Estado del proyecto
 
-En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial.
+En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial. Fase 4 completada: frontend React (pregunta, SQL, tabla, esquema, historial y favoritos).
 
 ## Licencia
 
