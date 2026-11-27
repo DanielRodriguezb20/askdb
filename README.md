@@ -75,7 +75,14 @@ La API vive en `apps/api` (Fastify + TypeScript):
 | Método | Ruta | Descripción |
 |---|---|---|
 | `GET` | `/api/health` | Estado del servicio y de la base de datos |
+| `POST` | `/api/query` | Pregunta en español → SQL → resultados |
+| `GET` | `/api/schema` | Tablas y columnas del esquema `retail` con sus comentarios |
+| `GET` | `/api/history` | Historial de consultas de la sesión (`limit`, `offset`) |
+| `GET` | `/api/history/favorites` | Consultas marcadas como favoritas |
+| `POST` | `/api/history/:id/favorite` | Marca o desmarca una consulta como favorita |
 | `POST` | `/api/query/raw` | Valida y ejecuta SQL directamente (solo fuera de producción) |
+
+La sesión se identifica con la cabecera `x-session-id` (por defecto `anonimo`).
 
 ```bash
 pnpm --filter @askdb/api dev
@@ -84,14 +91,42 @@ pnpm --filter @askdb/api dev
 Ejemplo:
 
 ```bash
-curl -X POST http://localhost:3000/api/query/raw \
+curl -X POST http://localhost:3000/api/query \
   -H "Content-Type: application/json" \
-  -d '{"sql":"SELECT region, COUNT(*) AS clientes FROM retail.customers GROUP BY region"}'
+  -H "x-session-id: demo" \
+  -d '{"question":"¿Cuántos clientes hay por región?"}'
 ```
 
-`POST /api/query/raw` existe únicamente para probar el validador y el ejecutor sin IA. El endpoint real (`POST /api/query`) llega en la Fase 3.
+Respuesta:
 
-### Defensa en capas (Fase 2)
+```json
+{
+  "id": 1,
+  "sql": "SELECT region, COUNT(*) AS clientes FROM retail.customers GROUP BY region ORDER BY clientes DESC",
+  "explanation": "Cuenta los clientes agrupados por región.",
+  "columns": [{ "name": "region", "type": "text" }, { "name": "clientes", "type": "number" }],
+  "rows": [["Lima", 812], ["Arequipa", 305]],
+  "truncated": false,
+  "chart": "bar",
+  "durationMs": 12,
+  "retried": false
+}
+```
+
+Si el SQL generado no pasa el validador o falla al ejecutarse, se reintenta **una sola vez** enviando el error a la IA (`retried: true`). Los fallos quedan registrados en el historial con estado `rejected` o `error`.
+
+### Google Gemini
+
+Configura la clave en `.env` (nunca se sube al repositorio):
+
+```bash
+GEMINI_API_KEY=tu_clave
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Sin `GEMINI_API_KEY`, en desarrollo se usa un proveedor simulado (`MockLlmProvider`), útil para probar el flujo sin gastar cuota. En producción la clave es obligatoria.
+
+### Defensa en capas
 
 1. **Validador AST** (`pgsql-ast-parser`): una sola sentencia, solo `SELECT`/CTE/UNION, tablas de `retail`, sin funciones peligrosas, sin `FOR UPDATE`, sin catálogos del sistema.
 2. **Ejecutor**: conexión con `askdb_readonly`, `BEGIN TRANSACTION READ ONLY`, `statement_timeout`, `LIMIT 1001`, `ROLLBACK` siempre.
@@ -116,7 +151,7 @@ askdb/
 
 ## Estado del proyecto
 
-En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base.
+En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial.
 
 ## Licencia
 

@@ -11,7 +11,7 @@ const envSchema = z.object({
   APP_DATABASE_URL: z.string().default("postgres://askdb_app:askdb_app_dev@localhost:5432/askdb"),
 
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
 
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   DAILY_LLM_CALL_CAP: z.coerce.number().int().positive().default(300),

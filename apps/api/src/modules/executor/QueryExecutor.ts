@@ -31,11 +31,13 @@ export class QueryTimeoutError extends Error {
 
 export class QueryExecutionError extends Error {
   override readonly cause?: unknown;
+  readonly detail?: string;
 
   constructor(cause?: unknown) {
     super("No se pudo ejecutar la consulta.");
     this.name = "QueryExecutionError";
     this.cause = cause;
+    this.detail = cause instanceof Error ? cause.message : undefined;
   }
 }
 
