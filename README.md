@@ -146,8 +146,8 @@ pnpm --filter @askdb/web dev
 
 Rutas:
 
-- `/` → por ahora redirige a `/app` (la landing llega en la Fase 6).
-- `/app` → herramienta: pregunta, SQL, tabla de resultados, esquema, historial y favoritos.
+- `/` → landing page (Fase 6).
+- `/app` → herramienta: pregunta, SQL, tabla, esquema, historial y favoritos.
 
 Variables de entorno (opcionales):
 
@@ -175,9 +175,29 @@ askdb/
 └── docker-compose.yml
 ```
 
+## Despliegue
+
+La API se puede construir como imagen Docker:
+
+```bash
+docker build -f apps/api/Dockerfile -t askdb-api .
+docker run -p 3000:3000 \
+  -e NODE_ENV=production \
+  -e DEMO_DATABASE_URL=postgres://... \
+  -e APP_DATABASE_URL=postgres://... \
+  -e GEMINI_API_KEY=... \
+  -e GEMINI_MODEL=gemini-3.5-flash-lite \
+  -e CORS_ORIGIN=https://tu-frontend \
+  askdb-api
+```
+
+El frontend (`apps/web`) se puede desplegar en Vercel o Netlify apuntando `VITE_API_URL` a la API. La base de datos en Neon, Supabase o RDS.
+
+Variables relevantes: `RATE_LIMIT_PER_MINUTE` (por defecto 10) y `DAILY_LLM_CALL_CAP` (por defecto 300) limitan el uso de la IA.
+
 ## Estado del proyecto
 
-En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial. Fase 4 completada: frontend React (pregunta, SQL, tabla, esquema, historial y favoritos). Fase 5 completada: visualización (barras, líneas, KPI), exportación CSV y atajos de teclado. Fase 6 completada: landing page con demo animada.
+En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial. Fase 4 completada: frontend React (pregunta, SQL, tabla, esquema, historial y favoritos). Fase 5 completada: visualización (barras, líneas, KPI), exportación CSV y atajos de teclado. Fase 6 completada: landing page con demo animada. Fase 7 completada: CI con Docker, tope diario de IA y despliegue documentado.
 
 ## Licencia
 

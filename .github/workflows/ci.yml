@@ -59,3 +59,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Build imagen Docker de la API
+        run: docker build -f apps/api/Dockerfile -t askdb-api .
