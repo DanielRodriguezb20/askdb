@@ -177,7 +177,7 @@ askdb/
 
 ## Estado del proyecto
 
-En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial. Fase 4 completada: frontend React (pregunta, SQL, tabla, esquema, historial y favoritos). Fase 5 completada: visualización (barras, líneas, KPI), exportación CSV y atajos de teclado.
+En desarrollo. Fase 0 completada: repositorio, entorno y base de datos. Fase 1 completada: dataset sintético y consultas de referencia. Fase 2 completada: validador AST, ejecutor seguro y API base. Fase 3 completada: integración con Google Gemini, `POST /api/query`, auto-corrección e historial. Fase 4 completada: frontend React (pregunta, SQL, tabla, esquema, historial y favoritos). Fase 5 completada: visualización (barras, líneas, KPI), exportación CSV y atajos de teclado. Fase 6 completada: landing page con demo animada.
 
 ## Licencia
 
