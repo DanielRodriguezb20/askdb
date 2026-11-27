@@ -1,7 +1,10 @@
 import type { QueryResponse } from "@askdb/shared";
+import { chooseChart } from "@askdb/shared";
 
 import { ApiError } from "../lib/api";
 import { formatDuration } from "../lib/format";
+import { ChartPanel } from "./ChartPanel";
+import { KpiCard } from "./KpiCard";
 import { ResultsTable } from "./ResultsTable";
 import { SqlViewer } from "./SqlViewer";
 import { EmptyState, LoadingState } from "./States";
@@ -100,6 +103,9 @@ export function ResultPanel({ result, error, pending }: ResultPanelProps) {
     );
   }
 
+  const chartType =
+    result && result.rows.length > 0 ? chooseChart(result.columns, result.rows) : "table";
+
   if (!result) {
     return (
       <EmptyState title="Tu primera consulta empieza arriba">
@@ -135,6 +141,11 @@ export function ResultPanel({ result, error, pending }: ResultPanelProps) {
       <p className="max-w-prose text-[15px] leading-relaxed text-ink-soft">{result.explanation}</p>
 
       <SqlViewer sql={result.sql} />
+
+      {chartType === "kpi" ? <KpiCard columns={result.columns} rows={result.rows} /> : null}
+      {chartType === "bar" || chartType === "line" ? (
+        <ChartPanel columns={result.columns} rows={result.rows} />
+      ) : null}
 
       <ResultsTable columns={result.columns} rows={result.rows} truncated={result.truncated} />
     </div>

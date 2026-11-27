@@ -76,6 +76,7 @@ export const favoriteResponseSchema = z.object({
 });
 export type FavoriteResponse = z.infer<typeof favoriteResponseSchema>;
 
+export { chooseChart } from "./chart";
 export const apiErrorSchema = z.object({
   error: z.string(),
   message: z.string(),

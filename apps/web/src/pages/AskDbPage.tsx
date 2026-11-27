@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { HistoryRecord } from "@askdb/shared";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { AppHeader } from "../components/AppHeader";
 import { HistoryPanel } from "../components/HistoryPanel";
@@ -23,6 +23,17 @@ export function AskDbPage() {
   const queryClient = useQueryClient();
   const [question, setQuestion] = useState("");
   const [panel, setPanel] = useState<SidebarPanel>("schema");
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        document.getElementById("question")?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const schemaQuery = useQuery({
     queryKey: queryKeys.schema,

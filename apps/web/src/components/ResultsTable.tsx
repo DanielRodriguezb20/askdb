@@ -65,6 +65,27 @@ export function ResultsTable({ columns, rows, truncated = false }: ResultsTableP
     return sort.direction === "asc" ? "ascending" : "descending";
   }
 
+  function handleExport() {
+    if (total === 0) return;
+    const escape = (value: unknown): string => {
+      const text = value === null || value === undefined ? "" : String(value);
+      return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const header = columns.map((column) => escape(column.name)).join(",");
+    const body = sortedRows.map((row) => row.map(escape).join(",")).join("\n");
+    const blob = new Blob([`\ufeff${header}\n${body}`], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "askdb-resultados.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="overflow-hidden rounded-panel border border-line bg-paper-raised">
       <div className="overflow-x-auto">
@@ -139,6 +160,14 @@ export function ResultsTable({ columns, rows, truncated = false }: ResultsTableP
               Truncado por límite
             </span>
           ) : null}
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={total === 0}
+            className="rounded-control border border-line px-2 py-1 text-[10px] font-medium text-ink-soft transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Exportar CSV
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
