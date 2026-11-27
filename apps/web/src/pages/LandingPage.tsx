@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import { AnimatedDemo } from "../components/AnimatedDemo";
@@ -83,6 +84,10 @@ const secondaryButton =
   "inline-flex items-center justify-center rounded-control border border-line px-5 py-2.5 text-sm font-medium text-ink-soft transition hover:border-ink hover:text-ink";
 
 export function LandingPage() {
+  useEffect(() => {
+    document.title = "AskDB — Pregunta en español, obtén SQL";
+  }, []);
+
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-[2px]">

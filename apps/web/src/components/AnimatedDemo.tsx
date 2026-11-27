@@ -28,9 +28,10 @@ export function AnimatedDemo() {
   });
   const [phase, setPhase] = useState<Phase>(reduceMotion ? "done" : "typing");
   const [typed, setTyped] = useState(reduceMotion ? QUESTION : "");
+  const [running, setRunning] = useState(!reduceMotion);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !running) return;
 
     let cancelled = false;
     const timers: number[] = [];
@@ -70,7 +71,7 @@ export function AnimatedDemo() {
       cancelled = true;
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, running]);
 
   const showSql = phase === "sql" || phase === "chart" || phase === "done";
   const showChart = phase === "chart" || phase === "done";
@@ -85,10 +86,22 @@ export function AnimatedDemo() {
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
           demo · sin api
         </span>
-        <span className="flex items-center gap-1.5 font-mono text-[10px] text-ink-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-validated" />
-          solo lectura
-        </span>
+        <div className="flex items-center gap-2">
+          {!reduceMotion ? (
+            <button
+              type="button"
+              onClick={() => setRunning((value) => !value)}
+              aria-pressed={running}
+              className="rounded-control border border-line px-2 py-1 font-mono text-[10px] text-ink-soft transition hover:border-ink hover:text-ink"
+            >
+              {running ? "Pausar" : "Reanudar"}
+            </button>
+          ) : null}
+          <span className="flex items-center gap-1.5 font-mono text-[10px] text-ink-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-validated" />
+            solo lectura
+          </span>
+        </div>
       </div>
 
       <div className="space-y-3 p-4">
