@@ -162,7 +162,7 @@ pnpm --filter @askdb/api dev
 pnpm --filter @askdb/web dev
 ```
 
-La interfaz se basa en `docs/design.md` (papel contable, cuadrícula sutil, un solo resaltador amarillo). Los contratos compartidos con la API están en `packages/shared`.
+La interfaz se basa en `docs/DESIGN.md` (papel contable, cuadrícula sutil, un solo resaltador amarillo). Los contratos compartidos con la API están en `packages/shared`.
 
 ```text
 askdb/

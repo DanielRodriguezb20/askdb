@@ -85,7 +85,7 @@ export function QueryInput({ value, onChange, onSubmit, pending }: QueryInputPro
           <button
             type="submit"
             disabled={pending || !valid}
-            className="rounded-control border border-ink bg-highlighter px-4 py-2 text-sm font-semibold text-ink shadow-lift transition active:translate-x-px active:translate-y-px active:shadow-lift-pressed disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-paper-deep disabled:text-ink-muted disabled:shadow-none"
+            className="rounded-control border border-ink bg-highlighter px-4 py-2 text-sm font-semibold text-ink shadow-lift transition active:translate-y-px disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-paper-deep disabled:text-ink-muted disabled:shadow-none"
           >
             {pending ? "Consultando…" : "Consultar"}
           </button>

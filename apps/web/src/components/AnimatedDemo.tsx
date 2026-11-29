@@ -1,34 +1,57 @@
 import { useEffect, useState } from "react";
 
-const QUESTION = "¿Qué vendimos en marzo?";
-const SQL = `SELECT p.name, SUM(oi.quantity * oi.unit_price) AS ventas
-FROM retail.order_items oi
-JOIN retail.orders o ON o.id = oi.order_id
-JOIN retail.products p ON p.id = oi.product_id
-WHERE o.status = 'pagado'
-  AND o.ordered_at >= '2026-03-01'
-  AND o.ordered_at < '2026-04-01'
-GROUP BY p.name
-ORDER BY ventas DESC
-LIMIT 5;`;
+interface Scenario {
+  question: string;
+  lines: string[];
+  blocked?: { sql: string; reason: string };
+  bars?: { label: string; value: number }[];
+}
 
-const BARS = [
-  { label: "Textiles", value: 92 },
-  { label: "Tecnología", value: 64 },
-  { label: "Bebidas", value: 41 },
-  { label: "Alimentos", value: 28 },
+const SCENARIOS: Scenario[] = [
+  {
+    question: "¿Qué vendimos en marzo?",
+    lines: [
+      "SELECT p.name, SUM(oi.quantity * oi.unit_price) AS ventas",
+      "FROM retail.order_items oi",
+      "JOIN retail.orders o ON o.id = oi.order_id",
+      "JOIN retail.products p ON p.id = oi.product_id",
+      "WHERE o.status = 'pagado'",
+      "  AND o.ordered_at >= '2026-03-01'",
+      "  AND o.ordered_at < '2026-04-01'",
+      "GROUP BY p.name",
+      "ORDER BY ventas DESC",
+      "LIMIT 5;",
+    ],
+    bars: [
+      { label: "Textiles", value: 92 },
+      { label: "Tecnología", value: 64 },
+      { label: "Bebidas", value: 41 },
+      { label: "Alimentos", value: 28 },
+    ],
+  },
+  {
+    question: "¿Borra los pedidos de marzo?",
+    lines: ["DELETE FROM retail.orders", "WHERE ordered_at >= '2026-03-01'"],
+    blocked: {
+      sql: "DELETE FROM retail.orders WHERE ordered_at >= '2026-03-01'",
+      reason: "Solo se permiten consultas SELECT.",
+    },
+  },
 ];
 
-type Phase = "typing" | "sql" | "chart" | "done";
+type Phase = "typing" | "sql" | "result" | "done";
 
 export function AnimatedDemo() {
   const [reduceMotion] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
+  const [scenarioIndex, setScenarioIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>(reduceMotion ? "done" : "typing");
-  const [typed, setTyped] = useState(reduceMotion ? QUESTION : "");
+  const [typed, setTyped] = useState(reduceMotion ? SCENARIOS[0]!.question : "");
   const [running, setRunning] = useState(!reduceMotion);
+
+  const scenario = (SCENARIOS[scenarioIndex] ?? SCENARIOS[0]) as Scenario;
 
   useEffect(() => {
     if (reduceMotion || !running) return;
@@ -49,16 +72,18 @@ export function AnimatedDemo() {
 
       const typeNext = (index: number) => {
         if (cancelled) return;
-        if (index <= QUESTION.length) {
-          setTyped(QUESTION.slice(0, index));
+        if (index <= scenario.question.length) {
+          setTyped(scenario.question.slice(0, index));
           schedule(() => typeNext(index + 1), index === 0 ? 200 : 42);
         } else {
           schedule(() => setPhase("sql"), 260);
-          schedule(() => setPhase("chart"), 820);
+          schedule(() => setPhase("result"), 820);
           schedule(() => {
             setPhase("done");
-            schedule(run, 3200);
-          }, 1700);
+            schedule(() => {
+              setScenarioIndex((value) => (value + 1) % SCENARIOS.length);
+            }, 1600);
+          }, 1900);
         }
       };
 
@@ -71,14 +96,14 @@ export function AnimatedDemo() {
       cancelled = true;
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [reduceMotion, running]);
+  }, [reduceMotion, running, scenario]);
 
-  const showSql = phase === "sql" || phase === "chart" || phase === "done";
-  const showChart = phase === "chart" || phase === "done";
+  const showSql = phase === "sql" || phase === "result" || phase === "done";
+  const showResult = phase === "result" || phase === "done";
 
   return (
     <div
-      className="relative overflow-hidden rounded-panel border border-line bg-paper-raised shadow-[0_1px_0_0_rgba(20,33,61,0.08)]"
+      className="relative overflow-hidden rounded-panel border border-line bg-paper-raised"
       aria-label="Demo animada de AskDB"
       role="img"
     >
@@ -131,34 +156,44 @@ export function AnimatedDemo() {
             </span>
           </div>
           <pre className="sql-scroll overflow-x-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-ink">
-            {SQL}
+            {scenario.blocked ? scenario.blocked.sql : scenario.lines.join("\n")}
           </pre>
         </div>
 
         <div
-          className={`rounded-control border border-line bg-paper px-3 py-2.5 transition-opacity duration-300 ${
-            showChart ? "opacity-100" : "opacity-0"
-          }`}
+          className={`rounded-control border border-line px-3 py-2.5 transition-opacity duration-300 ${
+            showResult ? "opacity-100" : "opacity-0"
+          } ${scenario.blocked ? "border-rejected/40 bg-rejected/5" : "bg-paper"}`}
         >
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
             resultado
           </p>
-          <div className="mt-2 flex items-end gap-2">
-            {BARS.map((bar, index) => (
-              <div key={bar.label} className="flex-1">
-                <div className="flex h-20 items-end">
-                  <div
-                    className="w-full rounded-t-sm bg-highlighter transition-all duration-700 ease-out"
-                    style={{
-                      height: showChart ? `${bar.value}%` : "0%",
-                      transitionDelay: `${index * 90}ms`,
-                    }}
-                  />
+          {scenario.blocked ? (
+            <div className="mt-2">
+              <p className="flex items-center gap-2 text-sm font-medium text-rejected">
+                <span aria-hidden="true">✕</span>
+                Bloqueada por el validador
+              </p>
+              <p className="mt-1 text-xs text-ink-soft">{scenario.blocked.reason}</p>
+            </div>
+          ) : (
+            <div className="mt-2 flex items-end gap-2">
+              {scenario.bars?.map((bar, index) => (
+                <div key={bar.label} className="flex-1">
+                  <div className="flex h-20 items-end">
+                    <div
+                      className="w-full rounded-t-sm bg-highlighter transition-all duration-700 ease-out"
+                      style={{
+                        height: showResult ? `${bar.value}%` : "0%",
+                        transitionDelay: `${index * 90}ms`,
+                      }}
+                    />
+                  </div>
+                  <p className="mt-1 truncate font-mono text-[9px] text-ink-muted">{bar.label}</p>
                 </div>
-                <p className="mt-1 truncate font-mono text-[9px] text-ink-muted">{bar.label}</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

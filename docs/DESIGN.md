@@ -42,7 +42,7 @@ Regla: **un solo acento**. Si todo resalta, nada resalta.
 - Base 8 pt: 4, 8, 12, 16, 24, 32, 48, 64.
 - Radios pequeños y coherentes: 4 px para controles, 8 px para paneles.
 - Bordes de 1 px; el énfasis se logra con borde y espacio, no con sombras.
-- Sombra permitida: desplazamiento duro de 2 px tipo rotulador en el botón principal.
+- Sombra permitida: suave, con desenfoque, `0 1px 2px rgba(20,33,61,0.18)` en el botón principal. Nada de sombras duras.
 - Ancho máximo de contenido: 1152 px (`max-w-6xl`).
 
 ## Componentes

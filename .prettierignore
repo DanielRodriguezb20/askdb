@@ -4,3 +4,7 @@ build
 coverage
 pnpm-lock.yaml
 *.md
+.github/skills
+.github/agents
+.github/hooks
+.impeccable

@@ -79,7 +79,7 @@ const FAQS = [
 ];
 
 const primaryButton =
-  "inline-flex items-center justify-center rounded-control border border-ink bg-highlighter px-5 py-2.5 text-sm font-semibold text-ink shadow-lift transition active:translate-x-px active:translate-y-px active:shadow-lift-pressed";
+  "inline-flex items-center justify-center rounded-control border border-ink bg-highlighter px-5 py-2.5 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(20,33,61,0.18)] transition active:translate-y-px";
 const secondaryButton =
   "inline-flex items-center justify-center rounded-control border border-line px-5 py-2.5 text-sm font-medium text-ink-soft transition hover:border-ink hover:text-ink";
 
@@ -90,7 +90,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-[2px]">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/" className="text-xl font-bold tracking-tight text-ink">
             Ask<span className="marker">DB</span>
@@ -121,9 +121,6 @@ export function LandingPage() {
         <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 lg:pt-16">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-                pregunta en español · sql validado
-              </p>
               <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
                 Pregúntale a tu base <span className="marker">de datos</span>. Sin escribir SQL.
               </h1>
@@ -155,10 +152,7 @@ export function LandingPage() {
 
         <section id="como-funciona" className="border-t border-line bg-paper-deep/40">
           <div className="mx-auto max-w-6xl px-4 py-16">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-              cómo funciona
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               De la pregunta al resultado en tres pasos
             </h2>
             <ol className="mt-8 grid gap-4 md:grid-cols-3">
@@ -177,10 +171,7 @@ export function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-            lo que puedes hacer
-          </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Todo lo que necesitas para explorar los datos
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -198,10 +189,7 @@ export function LandingPage() {
 
         <section id="seguridad" className="border-t border-line bg-paper-deep/40">
           <div className="mx-auto max-w-6xl px-4 py-16">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-              seguridad
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               La IA propone, el sistema decide
             </h2>
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -269,10 +257,7 @@ export function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-            tecnologías
-          </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Un stack completo, de la base a la interfaz
           </h2>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -289,10 +274,7 @@ export function LandingPage() {
 
         <section className="border-t border-line bg-paper-deep/40">
           <div className="mx-auto max-w-3xl px-4 py-16">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-              preguntas frecuentes
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Lo que suele preguntarse
             </h2>
             <div className="mt-6 space-y-2">
